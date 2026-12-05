@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shopyspin – La roue du Boss</title>
+<style>
+:root{--noir:#070606;--noir2:#120c0d;--bordeaux:#7a1426;--bordeaux2:#a01c34;--emeraude:#0e8f63;--emeraude2:#17b983;--ivoire:#efe6d2;--mute:#a89f8c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:radial-gradient(120% 70% at 50% 0%,#2a0a12 0%,var(--noir) 60%);color:var(--ivoire);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:28px 20px 40px;text-align:center}
+h1{font-family:Didot,"Bodoni 72","Playfair Display",Georgia,serif;font-weight:700;font-size:2.3rem;letter-spacing:.02em;margin:6px 0 2px}
+.sub{font-family:Georgia,serif;font-style:italic;color:var(--mute);margin:0 0 26px}
+.step{display:none;animation:in .35s ease}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-family:Georgia,serif;font-weight:400;font-size:1.25rem;margin:0 0 16px}
+.opts{display:grid;gap:12px}
+.opt{appearance:none;border:1px solid #4a2a30;background:linear-gradient(180deg,#1a0e10,#0d0809);color:var(--ivoire);font-size:1.05rem;padding:16px;border-radius:14px;cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.opt:hover,.opt:focus-visible{border-color:var(--emeraude2);background:linear-gradient(180deg,#0f2a21,#0a1612);outline:none}
+.opt small{display:block;color:var(--mute);font-size:.82rem;margin-top:3px}
+.wrap{position:relative;width:min(88vw,360px);aspect-ratio:1;margin:8px auto 22px}
+canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 30px rgba(122,20,38,.55))}
+.pointer{position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid var(--ivoire);filter:drop-shadow(0 2px 4px #000);z-index:2}
+.btn{appearance:none;border:0;border-radius:999px;padding:15px 34px;font-size:1.1rem;font-weight:700;color:var(--ivoire);background:linear-gradient(135deg,var(--bordeaux2),var(--bordeaux));box-shadow:0 6px 22px rgba(160,28,52,.45);cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.g{background:linear-gradient(135deg,var(--emeraude2),var(--emeraude));box-shadow:0 6px 22px rgba(14,143,99,.4)}
+.res{display:none;margin-top:6px;padding:22px 18px;border:1px solid var(--emeraude);border-radius:16px;background:linear-gradient(180deg,#0f2a21,#0a1612);animation:in .4s ease}
+.res.on{display:block}
+.res b{font-family:Didot,Georgia,serif;font-size:1.7rem;color:var(--emeraude2);display:block;margin:6px 0 10px}
+.res p{margin:0 0 14px;color:var(--ivoire);line-height:1.5}
+.inp{width:100%;background:#0d0809;border:1px solid #4a2a30;border-radius:14px;color:var(--ivoire);font-size:1.1rem;padding:16px;text-align:center}
+.inp:focus{outline:none;border-color:var(--emeraude2)}
+.note{margin-top:24px;font-size:.78rem;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.step,.res{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Shopyspin</h1>
+  <p class="sub">La roue du Boss</p>
+
+  <section class="step on" id="s0">
+    <h2>Comment t’appelles-tu ?</h2>
+    <input id="nom" class="inp" type="text" placeholder="Ton nom" autocomplete="given-name" maxlength="40">
+    <button class="btn" id="ok0" style="margin-top:16px">Continuer</button>
+  </section>
+
+  <section class="step" id="s1">
+    <h2>Dans quelle tranche d’âge es-tu ?</h2>
+    <div class="opts">
+      <button class="opt" data-age="jeune">Moins de 25 ans</button>
+      <button class="opt" data-age="adulte">25 à 40 ans</button>
+      <button class="opt" data-age="senior">Plus de 40 ans</button>
+    </div>
+  </section>
+
+  <section class="step" id="s2">
+    <h2>Tu es fan de quoi ?</h2>
+    <div class="opts">
+      <button class="opt" data-int="manga">Mangas et animés<small>Crunchyroll, Netflix, Prime</small></button>
+      <button class="opt" data-int="series">Séries et films<small>Netflix, Prime, Canal+</small></button>
+      <button class="opt" data-int="musique">Musique<small>Spotify, Apple Music</small></button>
+    </div>
+  </section>
+
+  <section class="step" id="s3">
+    <div class="wrap"><div class="pointer"></div><canvas id="roue" width="720" height="720" aria-label="Roue Shopyspin"></canvas></div>
+    <button class="btn" id="go">Tourner la roue</button>
+    <div class="res" id="res" role="status">
+      <span>Félicitations !</span>
+      <b id="lot"></b>
+      <p>Passe récupérer ton pack, ton abonnement est rechargé sur place.</p>
+      <a class="btn g" id="wa" href="#" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none;margin-bottom:14px">Envoyer mon résultat sur WhatsApp</a><br>
+      <button class="opt" id="again" style="text-align:center;padding:10px 20px">Rejouer (démo)</button>
+    </div>
+  </section>
+
+  <p class="note">Démo Shopy Trend : chaque lot a une chance égale d’être tiré.</p>
+</main>
+<script>
+var LOTS={manga:["Crunchyroll","Netflix","Prime"],series:["Netflix","Prime","Canal+"],musique:["Spotify","Apple Music"]};
+var WA_NUMERO="243984501788"; /* ex. 243XXXXXXXXX, sans + ni espaces */
+var AGES={jeune:"Moins de 25 ans",adulte:"25 à 40 ans",senior:"Plus de 40 ans"};
+var INTS={manga:"Mangas et animés",series:"Séries et films",musique:"Musique"};
+var nom="",age="",inte="",segs=[],theta=0,busy=false;
+var cv=document.getElementById("roue"),ctx=cv.getContext("2d");
+var COL=["#7a1426","#0e8f63","#1a0e10"];
+function show(id){["s0","s1","s2","s3"].forEach(function(s){document.getElementById(s).classList.toggle("on",s===id)})}
+function build(){
+  var l=LOTS[inte].slice();
+  if(age==="senior")l=l.filter(function(x){return x!=="Crunchyroll"});
+  if(age==="jeune")l=l.filter(function(x){return x!=="Canal+"});
+  segs=[];while(segs.length<6){segs=segs.concat(l)}
+  segs=segs.slice(0,segs.length-(segs.length%l.length));
+  if(segs.length<6){segs=segs.concat(l)}
+  theta=0;draw();
+}
+function draw(){
+  var w=cv.width,c=w/2,r=c-14,n=segs.length,a=2*Math.PI/n;
+  ctx.clearRect(0,0,w,w);
+  ctx.save();ctx.translate(c,c);
+  ctx.beginPath();ctx.arc(0,0,r+10,0,7);ctx.fillStyle="#0a0708";ctx.fill();
+  ctx.lineWidth=5;ctx.strokeStyle="#efe6d2";ctx.stroke();
+  for(var i=0;i<n;i++){
+    var s=-Math.PI/2+theta+i*a;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,s,s+a);ctx.closePath();
+    ctx.fillStyle=COL[i%2];ctx.fill();
+    ctx.lineWidth=2;ctx.strokeStyle="#070606";ctx.stroke();
+    ctx.save();ctx.rotate(s+a/2);ctx.textAlign="right";ctx.fillStyle="#efe6d2";
+    ctx.font="700 38px Georgia,serif";ctx.fillText(segs[i],r-26,13);ctx.restore();
+  }
+  ctx.beginPath();ctx.arc(0,0,46,0,7);ctx.fillStyle="#070606";ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle="#efe6d2";ctx.stroke();
+  ctx.fillStyle="#efe6d2";ctx.font="700 30px Georgia,serif";ctx.textAlign="center";ctx.fillText("ST",0,11);
+  ctx.restore();
+}
+function spin(){
+  if(busy)return;busy=true;
+  document.getElementById("go").disabled=true;
+  document.getElementById("res").classList.remove("on");
+  var n=segs.length,a=2*Math.PI/n,w=Math.floor(Math.random()*n);
+  var jit=(Math.random()-.5)*a*.6;
+  var start=theta%(2*Math.PI),turns=11;
+  var target=2*Math.PI*turns-(w+.5)*a+jit;
+  var t0=null,dur=7500;
+  function f(ts){
+    if(!t0)t0=ts;
+    var p=Math.min((ts-t0)/dur,1),e=1-Math.pow(1-p,3.4);
+    theta=start+(target-start)*e;draw();
+    if(p<1){requestAnimationFrame(f)}else{
+      busy=false;
+      document.getElementById("lot").textContent="Vous avez gagné "+segs[w];
+      document.getElementById("res").classList.add("on");
+      var d=new Date(),z=function(n){return String(n).padStart(2,"0")},ref="SS-"+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+"-"+Math.floor(1000+Math.random()*9000);
+      var msg="🎡 SHOPYSPIN – La roue du Boss\n\nRéf : "+ref+"\nNom : "+nom+"\nTranche d’âge : "+AGES[age]+"\nFan de : "+INTS[inte]+"\nLot gagné : "+segs[w]+"\nDate : "+new Date().toLocaleDateString("fr-FR")+"\n\nJe viens récupérer mon pack Shopy Trend.";
+      document.getElementById("wa").href="https://wa.me/"+WA_NUMERO+"?text="+encodeURIComponent(msg);
+      document.getElementById("go").style.display="none";
+    }
+  }
+  requestAnimationFrame(f);
+}
+document.querySelectorAll("[data-age]").forEach(function(b){b.onclick=function(){age=b.dataset.age;show("s2")}});
+document.querySelectorAll("[data-int]").forEach(function(b){b.onclick=function(){inte=b.dataset.int;build();show("s3")}});
+document.getElementById("go").onclick=spin;
+document.getElementById("ok0").onclick=function(){var v=document.getElementById("nom").value.trim();if(!v){document.getElementById("nom").focus();return}nom=v;show("s1")};
+document.getElementById("again").onclick=function(){
+  document.getElementById("res").classList.remove("on");
+  document.getElementById("go").style.display="";document.getElementById("go").disabled=false;
+  nom="";age="";inte="";document.getElementById("nom").value="";show("s0");
+};
+</script>
+</body>
+</html>
